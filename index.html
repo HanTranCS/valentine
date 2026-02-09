@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1"
+    />
+    <title>valentine.exe</title>
+    <style>
+      :root {
+        --bg1: #0b0b10;
+        --bg2: #111122;
+        --card: rgba(255, 255, 255, 0.08);
+        --card2: rgba(255, 255, 255, 0.06);
+        --border: rgba(255, 255, 255, 0.14);
+        --text: rgba(255, 255, 255, 0.92);
+        --muted: rgba(255, 255, 255, 0.65);
+        --pink: #ff4d88;
+        --good: #19c37d;
+        --shadow: 0 18px 70px rgba(0, 0, 0, 0.45);
+        --ring: 0 0 0 4px rgba(255, 77, 136, 0.22);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto,
+          Arial, sans-serif;
+        color: var(--text);
+        background: radial-gradient(
+            1100px 650px at 20% 20%,
+            rgba(255, 77, 136, 0.25),
+            transparent 60%
+          ),
+          radial-gradient(
+            900px 550px at 80% 30%,
+            rgba(25, 195, 125, 0.18),
+            transparent 60%
+          ),
+          linear-gradient(135deg, var(--bg1), var(--bg2));
+        overflow: hidden;
+      }
+
+      .card {
+        width: min(760px, 92vw);
+        border-radius: 22px;
+        background: linear-gradient(180deg, var(--card), var(--card2));
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(10px);
+        padding: 22px;
+        position: relative;
+        transform: translateZ(0);
+      }
+
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--muted);
+        user-select: none;
+        cursor: pointer;
+      }
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          "Liberation Mono", monospace;
+      }
+
+      h1 {
+        margin: 10px 0 6px;
+        font-size: clamp(24px, 3.2vw, 40px);
+        line-height: 1.08;
+        letter-spacing: 0.2px;
+      }
+      p {
+        margin: 0 0 14px;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+      button {
+        border: 0;
+        border-radius: 999px;
+        padding: 12px 16px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: transform 0.08s ease, box-shadow 0.15s ease,
+          filter 0.15s ease;
+        user-select: none;
+        touch-action: manipulation;
+        will-change: transform;
+      }
+      button:hover {
+        box-shadow: var(--ring);
+      }
+      button:active {
+        transform: scale(0.98);
+      }
+      .primary {
+        background: var(--pink);
+        color: white;
+      }
+      .ghost {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: rgba(255, 255, 255, 0.9);
+      }
+      .good {
+        background: var(--good);
+        color: white;
+      }
+
+      .divider {
+        height: 1px;
+        background: rgba(255, 255, 255, 0.14);
+        margin: 14px 0;
+      }
+      .foot {
+        margin-top: 14px;
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.52);
+      }
+
+      /* Teleporting no */
+      #no {
+        position: fixed;
+        left: calc(50% + 140px);
+        top: calc(50% + 150px);
+        background: rgba(0, 0, 0, 0.65);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: rgba(255, 255, 255, 0.92);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+        z-index: 5000;
+        touch-action: none;
+        transform: translateZ(0);
+      }
+
+      /* Ghost decoy (brief clone) */
+      .decoy {
+        position: fixed;
+        z-index: 4800;
+        pointer-events: none;
+        opacity: 0;
+        transform: scale(0.98);
+        animation: decoy 0.9s ease forwards;
+      }
+      @keyframes decoy {
+        0% {
+          opacity: 0;
+          filter: blur(0px);
+        }
+        20% {
+          opacity: 0.55;
+        }
+        100% {
+          opacity: 0;
+          filter: blur(2px);
+        }
+      }
+
+      /* Toast */
+      #toast {
+        position: fixed;
+        left: 50%;
+        bottom: 18px;
+        transform: translateX(-50%);
+        background: rgba(0, 0, 0, 0.74);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: rgba(255, 255, 255, 0.92);
+        padding: 10px 14px;
+        border-radius: 999px;
+        font-size: 14px;
+        max-width: min(860px, 92vw);
+        text-align: center;
+        z-index: 9999;
+        display: none;
+        box-shadow: 0 10px 35px rgba(0, 0, 0, 0.35);
+      }
+
+      /* Particles */
+      .confetti,
+      .heart,
+      .trail {
+        position: fixed;
+        top: -12px;
+        pointer-events: none;
+        will-change: transform, opacity;
+        z-index: 4000;
+        animation: fall 1.6s linear forwards;
+      }
+      .confetti {
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+      }
+      .heart {
+        font-size: 18px;
+        animation-duration: 2.2s;
+        opacity: 0.9;
+      }
+      .trail {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        top: 0;
+        left: 0;
+        animation: trailFade 0.55s ease forwards;
+        background: rgba(255, 255, 255, 0.35);
+      }
+      @keyframes fall {
+        to {
+          transform: translateY(115vh) rotate(720deg);
+          opacity: 0.14;
+        }
+      }
+      @keyframes trailFade {
+        0% {
+          opacity: 0.65;
+          transform: scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: scale(0.2);
+        }
+      }
+
+      /* Screen overlays */
+      .overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 7000;
+        pointer-events: none;
+        opacity: 0;
+      }
+      .scanlines {
+        background: repeating-linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0.06) 0px,
+          rgba(255, 255, 255, 0.06) 1px,
+          rgba(0, 0, 0, 0) 3px,
+          rgba(0, 0, 0, 0) 6px
+        );
+        mix-blend-mode: overlay;
+      }
+      .vignette {
+        background: radial-gradient(
+          circle at 50% 40%,
+          rgba(0, 0, 0, 0) 0%,
+          rgba(0, 0, 0, 0.55) 72%,
+          rgba(0, 0, 0, 0.75) 100%
+        );
+      }
+      .flash {
+        background: rgba(255, 255, 255, 0.18);
+      }
+
+      /* Cutscene modal */
+      .cut {
+        position: fixed;
+        inset: 0;
+        display: none;
+        place-items: center;
+        z-index: 8000;
+        background: rgba(0, 0, 0, 0.55);
+        backdrop-filter: blur(10px);
+      }
+      .cutBox {
+        width: min(560px, 92vw);
+        border-radius: 18px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(0, 0, 0, 0.55);
+        box-shadow: 0 16px 60px rgba(0, 0, 0, 0.55);
+        padding: 18px;
+      }
+      .bar {
+        height: 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        overflow: hidden;
+        margin-top: 12px;
+      }
+      .fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(
+          90deg,
+          rgba(255, 77, 136, 0.95),
+          rgba(25, 195, 125, 0.95)
+        );
+        transition: width 0.25s ease;
+      }
+      .cutTitle {
+        font-size: 14px;
+        color: rgba(255, 255, 255, 0.86);
+        margin: 0 0 6px;
+      }
+      .cutText {
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.62);
+        margin: 0;
+      }
+
+      /* Micro animations */
+      .shake {
+        animation: shake 0.25s ease-in-out 1;
+      }
+      @keyframes shake {
+        0% {
+          transform: translate(0, 0);
+        }
+        25% {
+          transform: translate(2px, -2px);
+        }
+        50% {
+          transform: translate(-2px, 2px);
+        }
+        75% {
+          transform: translate(2px, 2px);
+        }
+        100% {
+          transform: translate(0, 0);
+        }
+      }
+      .glitch {
+        animation: glitch 0.35s ease-in-out 1;
+      }
+      @keyframes glitch {
+        0% {
+          filter: hue-rotate(0deg) saturate(1);
+          transform: translate(0, 0);
+        }
+        30% {
+          filter: hue-rotate(18deg) saturate(1.2);
+          transform: translate(1px, -1px);
+        }
+        60% {
+          filter: hue-rotate(-12deg) saturate(1.15);
+          transform: translate(-1px, 1px);
+        }
+        100% {
+          filter: hue-rotate(0deg) saturate(1);
+          transform: translate(0, 0);
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div
+      class="card"
+      id="card"
+    >
+      <div class="top">
+        <div
+          class="tag mono"
+          id="statusTag"
+        >
+          valentine.exe • status: running
+        </div>
+        <div
+          class="tag mono"
+          id="meter"
+        >
+          chance of yes: 99.9%
+        </div>
+      </div>
+
+      <h1 id="title">Be my valentine?</h1>
+      <p
+        id="line"
+        class="mono"
+      >
+        select an option
+      </p>
+
+      <div
+        class="row"
+        id="actions"
+      >
+        <button
+          class="primary"
+          id="yes"
+          type="button"
+        >
+          yes
+        </button>
+        <button
+          class="ghost"
+          id="yes2"
+          type="button"
+        >
+          yes
+        </button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="foot mono">
+        tap around ✦ double-tap the card ✦ try to catch “no”
+      </div>
+    </div>
+
+    <button
+      id="no"
+      type="button"
+      aria-label="no"
+    >
+      no
+    </button>
+
+    <div
+      id="toast"
+      class="mono"
+    ></div>
+
+    <!-- overlays -->
+    <div
+      id="scan"
+      class="overlay scanlines"
+    ></div>
+    <div
+      id="vig"
+      class="overlay vignette"
+    ></div>
+    <div
+      id="flash"
+      class="overlay flash"
+    ></div>
+
+    <!-- cutscene -->
+    <div
+      id="cut"
+      class="cut"
+    >
+      <div class="cutBox">
+        <p
+          class="cutTitle mono"
+          id="cutTitle"
+        >
+          processing
+        </p>
+        <p
+          class="cutText mono"
+          id="cutText"
+        >
+          …
+        </p>
+        <div class="bar">
+          <div
+            class="fill"
+            id="cutFill"
+          ></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        // QUICK PERSONALIZE
+        const HER_NAME = "Maika";
+        const PLAN = "Dinner and late night walk";
+        const NEXT_STEP = "Be ready on Valentine's Day madam!!";
+
+        const card = document.getElementById("card");
+        const line = document.getElementById("line");
+        const meter = document.getElementById("meter");
+        const statusTag = document.getElementById("statusTag");
+        const toast = document.getElementById("toast");
+
+        const no = document.getElementById("no");
+        const yes = document.getElementById("yes");
+        const yes2 = document.getElementById("yes2");
+
+        const scan = document.getElementById("scan");
+        const vig = document.getElementById("vig");
+        const flash = document.getElementById("flash");
+
+        const cut = document.getElementById("cut");
+        const cutTitle = document.getElementById("cutTitle");
+        const cutText = document.getElementById("cutText");
+        const cutFill = document.getElementById("cutFill");
+
+        const startAt = performance.now();
+
+        // ===== Toast =====
+        function showToast(msg, ms = 1000) {
+          toast.textContent = msg;
+          toast.style.display = "block";
+          clearTimeout(showToast._t);
+          showToast._t = setTimeout(() => (toast.style.display = "none"), ms);
+        }
+
+        // ===== Particles =====
+        function confetti(n = 70) {
+          for (let i = 0; i < n; i++) {
+            const d = document.createElement("div");
+            d.className = "confetti";
+            d.style.left = Math.random() * 100 + "vw";
+            d.style.opacity = 0.18 + Math.random() * 0.55;
+            d.style.background = `hsl(${Math.random() * 360}, 95%, 65%)`;
+            d.style.transform = `translateY(-12px) rotate(${
+              Math.random() * 360
+            }deg)`;
+            d.style.animationDuration = 1.0 + Math.random() * 1.3 + "s";
+            document.body.appendChild(d);
+            setTimeout(() => d.remove(), 2400);
+          }
+        }
+
+        function hearts(n = 18) {
+          const hs = ["💖", "💘", "💗", "💓", "💞", "💕", "💝", "🫶"];
+          for (let i = 0; i < n; i++) {
+            const h = document.createElement("div");
+            h.className = "heart";
+            h.textContent = hs[Math.floor(Math.random() * hs.length)];
+            h.style.left = Math.random() * 100 + "vw";
+            h.style.opacity = 0.25 + Math.random() * 0.55;
+            h.style.transform = `translateY(-12px) rotate(${
+              Math.random() * 360
+            }deg)`;
+            h.style.animationDuration = 1.6 + Math.random() * 1.6 + "s";
+            document.body.appendChild(h);
+            setTimeout(() => h.remove(), 3200);
+          }
+        }
+
+        // cursor trail (lightweight)
+        let trailCooldown = 0;
+        window.addEventListener("pointermove", (e) => {
+          const now = performance.now();
+          if (now - trailCooldown < 18) return;
+          trailCooldown = now;
+
+          const t = document.createElement("div");
+          t.className = "trail";
+          t.style.left = e.clientX - 3 + "px";
+          t.style.top = e.clientY - 3 + "px";
+          t.style.background = `hsla(${(now / 20) % 360}, 90%, 70%, .35)`;
+          document.body.appendChild(t);
+          setTimeout(() => t.remove(), 650);
+        });
+
+        // ===== Overlays / effects =====
+        function setOverlay(el, on, opacity = 1) {
+          el.style.opacity = on ? opacity : 0;
+        }
+        function flashOnce() {
+          setOverlay(flash, true, 1);
+          setTimeout(() => setOverlay(flash, false), 90);
+        }
+        function scanPulse(ms = 650) {
+          setOverlay(scan, true, 0.55);
+          setTimeout(() => setOverlay(scan, false), ms);
+        }
+        function vignette(on) {
+          setOverlay(vig, on, 0.95);
+        }
+
+        // ===== Cutscene helpers =====
+        function setCut(on) {
+          cut.style.display = on ? "grid" : "none";
+        }
+        function setProgress(p) {
+          cutFill.style.width = Math.max(0, Math.min(100, p)) + "%";
+        }
+
+        function runMiniCutscene(mode = "processing") {
+          const profiles = {
+            loading: {
+              title: "loading",
+              steps: [
+                { p: 18, t: 220, text: "allocating vibes" },
+                { p: 41, t: 320, text: "compiling courage" },
+                { p: 66, t: 420, text: "optimizing yes" },
+                { p: 100, t: 420, text: "done" },
+              ],
+            },
+            update: {
+              title: "installing update",
+              steps: [
+                { p: 14, t: 260, text: "downloading" },
+                { p: 36, t: 340, text: "verifying" },
+                { p: 61, t: 520, text: "applying" },
+                { p: 86, t: 420, text: "restarting" },
+                { p: 100, t: 380, text: "complete" },
+              ],
+            },
+            recalibrate: {
+              title: "recalibrating",
+              steps: [
+                { p: 20, t: 240, text: "measuring heartbeat" },
+                { p: 45, t: 340, text: "adjusting charm" },
+                { p: 73, t: 480, text: "stabilizing" },
+                { p: 100, t: 420, text: "ok" },
+              ],
+            },
+            processing: {
+              title: "processing",
+              steps: [
+                { p: 22, t: 280, text: "initializing" },
+                { p: 48, t: 420, text: "confirming" },
+                { p: 74, t: 520, text: "finalizing" },
+                { p: 100, t: 520, text: "complete" },
+              ],
+            },
+          };
+
+          const profile = profiles[mode] || profiles.processing;
+
+          flashOnce();
+          scanPulse(850);
+          vignette(true);
+
+          setCut(true);
+          cutTitle.textContent = profile.title;
+          cutText.textContent = "…";
+          setProgress(0);
+
+          let i = 0;
+          const runStep = () => {
+            const s = profile.steps[i++];
+            if (!s) return;
+
+            cutText.textContent = s.text;
+            setProgress(s.p);
+
+            if (Math.random() < 0.7) confetti(10);
+            if (Math.random() < 0.55) hearts(5);
+
+            if (i < profile.steps.length) setTimeout(runStep, s.t);
+            else {
+              setTimeout(() => {
+                setCut(false);
+                vignette(false);
+              }, 240);
+            }
+          };
+
+          setTimeout(runStep, 140);
+        }
+
+        // ===== NO button motion =====
+        function teleport() {
+          const pad = 14;
+          const w = no.offsetWidth || 90;
+          const h = no.offsetHeight || 44;
+          const x = Math.random() * (window.innerWidth - w - pad * 2) + pad;
+          const y = Math.random() * (window.innerHeight - h - pad * 2) + pad;
+          no.style.left = `${x}px`;
+          no.style.top = `${y}px`;
+        }
+
+        function spawnDecoy() {
+          const r = no.getBoundingClientRect();
+          const d = document.createElement("button");
+          d.className = "decoy ghost mono";
+          d.textContent = "no";
+          d.style.left = r.left + (Math.random() * 40 - 20) + "px";
+          d.style.top = r.top + (Math.random() * 40 - 20) + "px";
+          d.style.padding = "12px 16px";
+          d.style.borderRadius = "999px";
+          d.style.background = "rgba(255,255,255,.06)";
+          d.style.border = "1px solid rgba(255,255,255,.14)";
+          d.style.color = "rgba(255,255,255,.65)";
+          document.body.appendChild(d);
+          setTimeout(() => d.remove(), 900);
+        }
+
+        // dodge radius + “overclock” mode
+        let dodgeRadius = 95;
+        let overclockUntil = 0;
+
+        function dodgeFrom(x, y) {
+          const r = no.getBoundingClientRect();
+          const cx = r.left + r.width / 2;
+          const cy = r.top + r.height / 2;
+          const dist = Math.hypot(x - cx, y - cy);
+
+          const now = performance.now();
+          const radius = now < overclockUntil ? dodgeRadius * 1.8 : dodgeRadius;
+
+          if (dist < radius) {
+            if (Math.random() < 0.22) spawnDecoy();
+            if (Math.random() < 0.14) {
+              card.classList.add("glitch");
+              setTimeout(() => card.classList.remove("glitch"), 360);
+            }
+            teleport();
+          }
+        }
+
+        no.addEventListener("mouseenter", () => {
+          teleport();
+          if (Math.random() < 0.25) spawnDecoy();
+          card.classList.add("shake");
+          setTimeout(() => card.classList.remove("shake"), 260);
+        });
+
+        let holdTimer = null;
+        no.addEventListener(
+          "touchstart",
+          (e) => {
+            e.preventDefault();
+            teleport();
+            flashOnce();
+            scanPulse(420);
+
+            clearTimeout(holdTimer);
+            holdTimer = setTimeout(() => {
+              teleport();
+              if (Math.random() < 0.35) spawnDecoy();
+            }, 260);
+          },
+          { passive: false }
+        );
+        no.addEventListener("touchend", () => clearTimeout(holdTimer));
+
+        window.addEventListener("pointermove", (e) =>
+          dodgeFrom(e.clientX, e.clientY)
+        );
+
+        // If someone clicks it anyway: escalate visuals a bit
+        no.addEventListener("click", () => {
+          const s = Math.max(0.52, parseFloat(no.dataset.s || "1") - 0.08);
+          no.dataset.s = s.toFixed(2);
+          no.style.transform = `scale(${s})`;
+          teleport();
+          scanPulse(520);
+          vignette(true);
+          setTimeout(() => vignette(false), 520);
+        });
+
+        // Right-click / long-press vibe (no context menu)
+        no.addEventListener("contextmenu", (e) => {
+          e.preventDefault();
+          scanPulse(900);
+          confetti(40);
+          hearts(16);
+          spawnDecoy();
+          teleport();
+        });
+
+        window.addEventListener("resize", () => teleport());
+
+        // ===== Ambient meter updates =====
+        const LINES = [
+          "select an option",
+          "awaiting input",
+          "ready",
+          "running",
+          "…",
+        ];
+        setInterval(() => {
+          line.textContent = LINES[Math.floor(Math.random() * LINES.length)];
+          const pct = (99.7 + Math.random() * 0.3).toFixed(1);
+          meter.textContent = `chance of yes: ${pct}%`;
+        }, 2400);
+
+        // ===== NEW interactions (NO typing/keyboard secrets) =====
+
+        // 1) Tap the card: heart “pop” at tap location
+        function burstAt(x, y) {
+          // local little burst without adding new CSS:
+          const n = 10;
+          const hs = ["💖", "💘", "💗", "💓", "💞", "💕", "💝", "🫶"];
+          for (let i = 0; i < n; i++) {
+            const h = document.createElement("div");
+            h.className = "heart";
+            h.textContent = hs[(Math.random() * hs.length) | 0];
+            h.style.left = x + (Math.random() * 60 - 30) + "px";
+            h.style.top = y + (Math.random() * 40 - 20) + "px";
+            h.style.opacity = 0.45 + Math.random() * 0.35;
+            h.style.animationDuration = 1.1 + Math.random() * 0.9 + "s";
+            // override fall to float upward a bit:
+            h.style.animationName = "trailFade";
+            h.style.transform = `translateY(${Math.random() * -18}px) rotate(${
+              Math.random() * 360
+            }deg)`;
+            document.body.appendChild(h);
+            setTimeout(() => h.remove(), 900);
+          }
+        }
+
+        card.addEventListener("pointerdown", (e) => {
+          // don’t steal clicks from buttons
+          const t = e.target;
+          if (t && (t.tagName === "BUTTON" || t.classList.contains("tag")))
+            return;
+
+          burstAt(e.clientX, e.clientY);
+          if (Math.random() < 0.25) scanPulse(420);
+        });
+
+        // 2) Double-tap / double-click card: random mini “loading screen”
+        let lastTap = 0;
+        card.addEventListener("pointerup", (e) => {
+          const now = performance.now();
+          if (now - lastTap < 320) {
+            const modes = ["loading", "update", "recalibrate"];
+            runMiniCutscene(modes[(Math.random() * modes.length) | 0]);
+            confetti(20);
+          }
+          lastTap = now;
+        });
+
+        // 3) Tap status tag: glitch burst (after a few taps)
+        let statusTaps = 0;
+        statusTag.addEventListener("click", () => {
+          statusTaps++;
+          scanPulse(520);
+          if (statusTaps % 3 === 0) {
+            card.classList.add("glitch");
+            setTimeout(() => card.classList.remove("glitch"), 700);
+            confetti(70);
+            hearts(18);
+            showToast("mode shift", 900);
+          } else {
+            hearts(10);
+            showToast("diagnostics", 650);
+          }
+        });
+
+        // 4) Tap meter tag: “overclock” NO-dodge for a few seconds
+        meter.addEventListener("click", () => {
+          overclockUntil = performance.now() + 4500;
+          scanPulse(650);
+          confetti(30);
+          showToast("overclock", 900);
+        });
+
+        // 5) Hovering YES buttons: tiny celebratory sparks
+        function yesSpark() {
+          if (Math.random() < 0.55) hearts(4);
+          if (Math.random() < 0.35) confetti(6);
+        }
+        yes.addEventListener("mouseenter", yesSpark);
+        yes2.addEventListener("mouseenter", yesSpark);
+
+        // 6) Long-press the card: “recalibrating” mini cutscene
+        let pressTimer = null;
+        card.addEventListener("pointerdown", (e) => {
+          const t = e.target;
+          if (t && (t.tagName === "BUTTON" || t.classList.contains("tag")))
+            return;
+
+          clearTimeout(pressTimer);
+          pressTimer = setTimeout(() => {
+            runMiniCutscene("recalibrate");
+            confetti(25);
+            hearts(12);
+          }, 520);
+        });
+        window.addEventListener("pointerup", () => clearTimeout(pressTimer));
+
+        // ===== Finish (main cutscene) =====
+        function finish() {
+          yes.disabled = true;
+          yes2.disabled = true;
+
+          flashOnce();
+          scanPulse(900);
+          vignette(true);
+
+          setCut(true);
+          cutTitle.textContent = "processing";
+          cutText.textContent = "verifying selection";
+          setProgress(0);
+
+          const steps = [
+            { p: 22, t: 280, text: "initializing" },
+            { p: 48, t: 420, text: "confirming" },
+            { p: 74, t: 520, text: "finalizing" },
+            { p: 100, t: 520, text: "complete" },
+          ];
+
+          let i = 0;
+          const runStep = () => {
+            const s = steps[i++];
+            if (!s) return;
+
+            cutText.textContent = s.text;
+            setProgress(s.p);
+
+            if (Math.random() < 0.6) confetti(12);
+            if (Math.random() < 0.5) hearts(6);
+
+            if (i < steps.length) setTimeout(runStep, s.t);
+            else {
+              setTimeout(() => {
+                setCut(false);
+                vignette(false);
+
+                const t = (performance.now() - startAt) / 1000;
+                const speed =
+                  t < 2
+                    ? "speed: A"
+                    : t < 6
+                    ? "speed: B"
+                    : t < 12
+                    ? "speed: C"
+                    : "speed: D";
+
+                confetti(120);
+                hearts(34);
+                no.style.display = "none";
+
+                card.innerHTML = `
+                  <div class="top">
+                    <div class="tag mono" id="status2">valentine.exe • status: ✅ approved</div>
+                    <div class="tag mono" id="speedTag">${speed}</div>
+                  </div>
+
+                  <h1>approved</h1>
+                  <p class="mono">recipient: <b>${HER_NAME}</b></p>
+
+                  <div class="divider"></div>
+
+                  <p class="mono">plan: <b>${PLAN}</b></p>
+                  <p class="mono">next: <b>${NEXT_STEP}</b></p>
+
+                  <div class="row">
+                    <button class="good" id="more" type="button">ok</button>
+                    <button class="ghost mono" id="again" type="button">effects</button>
+                  </div>
+
+                  <div class="foot mono">tap tags ✦ tap card ✦ double-tap card ✦ hover buttons</div>
+                `;
+
+                const status2 = document.getElementById("status2");
+                const speedTag = document.getElementById("speedTag");
+
+                document
+                  .getElementById("again")
+                  .addEventListener("click", () => {
+                    confetti(70);
+                    hearts(18);
+                    scanPulse(520);
+                  });
+
+                document
+                  .getElementById("more")
+                  .addEventListener("click", () => {
+                    flashOnce();
+                    scanPulse(420);
+                  });
+
+                // Keep fun interactions after approval too:
+                status2.addEventListener("click", () => {
+                  card.classList.add("glitch");
+                  setTimeout(() => card.classList.remove("glitch"), 700);
+                  scanPulse(900);
+                  confetti(90);
+                  hearts(22);
+                });
+
+                speedTag.addEventListener("click", () => {
+                  runMiniCutscene(
+                    ["loading", "update", "recalibrate"][
+                      (Math.random() * 3) | 0
+                    ]
+                  );
+                });
+
+                // tapping the approved card
+                card.addEventListener("pointerdown", (e) => {
+                  const t = e.target;
+                  if (t && t.tagName === "BUTTON") return;
+                  burstAt(e.clientX, e.clientY);
+                });
+              }, 260);
+            }
+          };
+
+          setTimeout(runStep, 160);
+        }
+
+        yes.addEventListener("click", finish);
+        yes2.addEventListener("click", finish);
+
+        // subtle first moment
+        setTimeout(() => showToast("ready", 900), 650);
+
+        // initial teleport to keep it on-screen
+        setTimeout(() => teleport(), 50);
+      })();
+    </script>
+  </body>
+</html>
